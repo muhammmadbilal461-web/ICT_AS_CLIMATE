@@ -1,0 +1,86 @@
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Page settings
+st.set_page_config(
+    page_title="Carbon Footprint Calculator",
+    page_icon="🌍",
+    layout="centered"
+)
+
+# Title
+st.title("🌍 Carbon Footprint Calculator")
+st.write("Calculate your carbon emissions from electricity and petrol usage.")
+
+# User Inputs
+st.header("Enter Your Usage")
+
+electricity = st.number_input(
+    "Electricity Usage (kWh)",
+    min_value=0.0,
+    step=1.0
+)
+
+petrol = st.number_input(
+    "Petrol Usage (Liters)",
+    min_value=0.0,
+    step=1.0
+)
+
+travel = st.number_input(
+    "Travel Distance (km)",
+    min_value=0.0,
+    step=1.0
+)
+
+# Calculate Button
+if st.button("Calculate Emissions"):
+
+    # Carbon calculations
+    electricity_co2 = electricity * 0.92
+    petrol_co2 = petrol * 2.31
+    travel_co2 = travel * 0.12
+
+    total_co2 = electricity_co2 + petrol_co2 + travel_co2
+
+    # Results
+    st.success(f"Total Carbon Emission: {total_co2:.2f} kg CO₂")
+
+    # Emission Breakdown
+    data = {
+        "Source": ["Electricity", "Petrol", "Travel"],
+        "CO2 Emission": [
+            electricity_co2,
+            petrol_co2,
+            travel_co2
+        ]
+    }
+
+    df = pd.DataFrame(data)
+
+    st.subheader("Emission Breakdown")
+    st.dataframe(df)
+
+    # Chart
+    fig, ax = plt.subplots()
+
+    ax.pie(
+        df["CO2 Emission"],
+        labels=df["Source"],
+        autopct="%1.1f%%"
+    )
+
+    ax.set_title("Carbon Emission Sources")
+
+    st.pyplot(fig)
+
+    # Suggestions
+    st.subheader("🌱 Eco-Friendly Suggestions")
+
+    if total_co2 < 50:
+        st.info("Great! Your carbon footprint is low.")
+    elif total_co2 < 150:
+        st.warning("Try reducing electricity and fuel usage.")
+    else:
+        st.error("High carbon emission detected. Consider eco-friendly alternatives.")
